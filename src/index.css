@@ -1,0 +1,196 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-alabaster: #FAF6F0;
+  --color-parchment: #F2EAE0;
+  --color-velvet: #161214;
+  --color-ink: #1A1416;
+  --color-ink-muted: #524743;
+  --color-champagne: #C49A3E;
+  --color-champagne-bright: #E2BE6D;
+  --color-champagne-deep: #8C671B;
+  --color-blush: #EBD0D3;
+  --color-wine: #741529;
+  --color-wine-hover: #8C1A32;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: #FAF6F0;
+    color: #1A1416;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+}
+
+/* Refined Sculpted 3D Typography — Crisp Editorial Relief */
+.type-3d-ink {
+  color: #1A1416;
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.95),
+    0 2px 0 rgba(196, 154, 62, 0.28),
+    0 4px 10px rgba(26, 20, 22, 0.14);
+}
+
+.type-3d-wine {
+  color: #741529;
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9),
+    0 2px 0 rgba(116, 21, 41, 0.18),
+    0 4px 10px rgba(116, 21, 41, 0.18);
+}
+
+.type-3d-gold {
+  color: #F4DE9E;
+  text-shadow:
+    0 1px 0 #9D7420,
+    0 2px 0 #6B4C0F,
+    0 5px 14px rgba(0, 0, 0, 0.55);
+}
+
+.type-3d-light {
+  color: #FAF6F0;
+  text-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.72),
+    0 2px 0 rgba(196, 154, 62, 0.25),
+    0 5px 14px rgba(0, 0, 0, 0.45);
+}
+
+.golden-bar-fill {
+  background: linear-gradient(
+    90deg,
+    #9C7422 0%,
+    #C99F42 32%,
+    #ECCD7E 58%,
+    #C79C3F 84%,
+    #F0D794 100%
+  );
+  box-shadow: 0 2px 14px rgba(196, 154, 62, 0.35), inset 0 1px 0 rgba(255, 252, 238, 0.65);
+}
+
+.wine-cta {
+  background: linear-gradient(180deg, #861830 0%, #681022 100%);
+  color: #FAF6F0;
+  box-shadow: 0 14px 32px -12px rgba(116, 21, 41, 0.55), inset 0 1px 0 rgba(255, 240, 235, 0.25);
+}
+
+.wine-cta:hover:not(:disabled) {
+  background: linear-gradient(180deg, #981C37 0%, #781328 100%);
+}
+
+.champagne-cta {
+  background: linear-gradient(135deg, #E2BE6D 0%, #C59B3F 55%, #AE8328 100%);
+  color: #161214;
+  box-shadow: 0 10px 24px -10px rgba(174, 131, 40, 0.45), inset 0 1px 0 rgba(255, 250, 230, 0.55);
+}
+
+.champagne-cta:hover:not(:disabled) {
+  background: linear-gradient(135deg, #ECCB80 0%, #D3AA4E 55%, #BC9032 100%);
+}
+
+/* Official Yape Payment Surface (Purple #742284 + Turquoise #00D1B2) */
+.yape-payment-card {
+  background: linear-gradient(135deg, #742284 0%, #5A1768 62%, #471153 100%);
+  box-shadow:
+    0 14px 30px -14px rgba(84, 21, 98, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.yape-copy-btn {
+  background-color: #00D1B2;
+  color: #160A1B;
+  box-shadow: 0 6px 16px -6px rgba(0, 209, 178, 0.55);
+}
+
+.yape-copy-btn:hover {
+  background-color: #15E3C4;
+}
+
+/* Realistic floating PNG studio shadow & gentle luxury levitation */
+.product-png-shadow {
+  filter: drop-shadow(0 24px 28px rgba(26, 20, 22, 0.16)) drop-shadow(0 6px 10px rgba(26, 20, 22, 0.08));
+}
+
+@keyframes nimiaFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+.product-float {
+  will-change: transform;
+  animation: nimiaFloat 5.5s ease-in-out infinite;
+}
+
+.product-float-delayed {
+  will-change: transform;
+  animation: nimiaFloat 5.5s ease-in-out -2.75s infinite;
+}
+
+/* 3D Metallic Ticket Perspective & Embossed Depth */
+.ticket-3d-stage {
+  perspective: 1100px;
+}
+
+.ticket-3d-gold {
+  background: linear-gradient(135deg, #F5E1A8 0%, #D8B054 38%, #F3DC9B 64%, #BA8F32 100%);
+  box-shadow:
+    0 12px 24px -8px rgba(112, 82, 20, 0.38),
+    0 4px 0 0 #946D1C,
+    inset 0 1px 0 rgba(255, 253, 240, 0.8);
+  transform: rotateX(8deg) rotateY(-6deg);
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 220ms ease;
+}
+
+.group:hover .ticket-3d-gold {
+  transform: rotateX(2deg) rotateY(0deg) translateY(-4px);
+  box-shadow:
+    0 20px 32px -10px rgba(112, 82, 20, 0.45),
+    0 6px 0 0 #946D1C,
+    inset 0 1px 0 rgba(255, 253, 240, 0.9);
+}
+
+.ticket-3d-wine {
+  background: linear-gradient(135deg, #8F1B34 0%, #681022 55%, #4F0B19 100%);
+  box-shadow:
+    0 12px 24px -8px rgba(92, 14, 30, 0.45),
+    0 4px 0 0 #3E0813,
+    inset 0 1px 0 rgba(245, 212, 152, 0.35);
+  transform: rotateX(8deg) rotateY(6deg);
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 220ms ease;
+}
+
+.group:hover .ticket-3d-wine {
+  transform: rotateX(2deg) rotateY(0deg) translateY(-4px);
+  box-shadow:
+    0 20px 32px -10px rgba(92, 14, 30, 0.52),
+    0 6px 0 0 #3E0813,
+    inset 0 1px 0 rgba(245, 212, 152, 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .product-float,
+  .product-float-delayed {
+    animation: none;
+  }
+  .ticket-3d-gold,
+  .ticket-3d-wine {
+    transform: none;
+  }
+}

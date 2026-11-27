@@ -1,0 +1,6 @@
+{
+  "name": "NIMIA GIFT BOX — Sorteo Caja de Perfumes",
+  "description": "Sorteo exclusivo NIMIA GIFT BOX de cajas de perfumes para hombre y mujer. 15 espacios limitados, boletos desde S/ 10 y transmisión oficial en vivo por TikTok.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,334 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny all by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'blackstom.oficial@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() ||
+        (isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function expectedDiscountPrice(slots) {
+      return slots == 1 ? 10 :
+        (slots == 2 ? 20 :
+        (slots == 3 ? 25 :
+        (slots * 8)));
+    }
+
+    function isValidCurrentPricing(data) {
+      return data.totalAmountSoles == expectedDiscountPrice(data.totalSlots) &&
+        (
+          (data.totalSlots == 5 && data.paidTickets == 4 && data.freeTickets == 1) ||
+          (data.totalSlots != 5 && data.paidTickets == data.totalSlots && data.freeTickets == 0)
+        );
+    }
+
+    function isValidLegacyPricing(data) {
+      return data.paidTickets <= 10 &&
+        (data.freeTickets * 2) <= data.paidTickets &&
+        ((data.freeTickets + 1) * 2) > data.paidTickets &&
+        data.totalAmountSoles == (data.paidTickets * 10);
+    }
+
+    // --- Entity Validation Blueprints (Anti-Update-Gap) ---
+    function isValidRaffle(data) {
+      return data.keys().hasAll([
+          'title', 'prizeName', 'maxSlots', 'ticketPriceSoles', 'status',
+          'paymentInstructions', 'winnerSlotNumber', 'winnerDisplayName',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'title', 'prizeName', 'maxSlots', 'ticketPriceSoles', 'status',
+          'paymentInstructions', 'winnerSlotNumber', 'winnerDisplayName',
+          'howItWorks', 'drawDate', 'conditions', 'winnerAnnouncement', 'deliveryInfo',
+          'yapeNumber', 'whatsappNumber',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.title is string && data.title.size() >= 3 && data.title.size() <= 120 &&
+        data.prizeName is string && data.prizeName.size() >= 3 && data.prizeName.size() <= 140 &&
+        data.maxSlots is int && data.maxSlots == 15 &&
+        data.ticketPriceSoles is int && data.ticketPriceSoles == 10 &&
+        data.status is string && data.status in ['open', 'full', 'drawn'] &&
+        data.paymentInstructions is string && data.paymentInstructions.size() <= 240 &&
+        data.winnerSlotNumber is int && data.winnerSlotNumber >= 0 && data.winnerSlotNumber <= 15 &&
+        data.winnerDisplayName is string && data.winnerDisplayName.size() <= 80 &&
+        (!('howItWorks' in data) || (data.howItWorks is string && data.howItWorks.size() <= 400)) &&
+        (!('drawDate' in data) || (data.drawDate is string && data.drawDate.size() <= 120)) &&
+        (!('conditions' in data) || (data.conditions is string && data.conditions.size() <= 400)) &&
+        (!('winnerAnnouncement' in data) || (data.winnerAnnouncement is string && data.winnerAnnouncement.size() <= 300)) &&
+        (!('deliveryInfo' in data) || (data.deliveryInfo is string && data.deliveryInfo.size() <= 300)) &&
+        (!('yapeNumber' in data) || (data.yapeNumber is string && data.yapeNumber.size() <= 24 && data.yapeNumber.matches('^[0-9 +\\-()]*$'))) &&
+        (!('whatsappNumber' in data) || (data.whatsappNumber is string && data.whatsappNumber.size() <= 24 && data.whatsappNumber.matches('^[0-9 +\\-()]*$'))) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidRegistration(data) {
+      return data.keys().hasAll([
+          'userId', 'displayName', 'email', 'phoneOrRef', 'dedication',
+          'paidTickets', 'freeTickets', 'totalSlots', 'totalAmountSoles',
+          'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'userId', 'displayName', 'email', 'phoneOrRef', 'dedication', 'giftMessage',
+          'paidTickets', 'freeTickets', 'totalSlots', 'totalAmountSoles',
+          'status', 'assignedSlots', 'emailStatus', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.userId) &&
+        data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 80 &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 120 &&
+        data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$') &&
+        data.phoneOrRef is string && data.phoneOrRef.size() <= 60 &&
+        data.dedication is string && data.dedication in ['Para mí', 'Para alguien especial'] &&
+        (!('giftMessage' in data) || (data.giftMessage is string && data.giftMessage.size() <= 240)) &&
+        data.paidTickets is int && data.paidTickets >= 1 && data.paidTickets <= 15 &&
+        data.freeTickets is int && data.freeTickets >= 0 && data.freeTickets <= 5 &&
+        data.totalSlots is int && data.totalSlots == (data.paidTickets + data.freeTickets) &&
+        data.totalSlots >= 1 && data.totalSlots <= 15 &&
+        data.totalAmountSoles is int &&
+        (isValidCurrentPricing(data) || isValidLegacyPricing(data)) &&
+        data.status is string && data.status in ['pending', 'approved', 'rejected'] &&
+        (!('assignedSlots' in data) || (
+          data.assignedSlots is list &&
+          data.assignedSlots.size() <= 15 &&
+          (data.assignedSlots.size() == 0 || (data.assignedSlots[0] is int && data.assignedSlots[0] >= 1 && data.assignedSlots[0] <= 15))
+        )) &&
+        (!('emailStatus' in data) || (
+          data.emailStatus is string && data.emailStatus in ['pending', 'sent', 'failed']
+        )) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSlot(data) {
+      return data.keys().hasAll([
+          'slotNumber', 'displayName', 'dedication', 'registrationId', 'approvedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'slotNumber', 'displayName', 'dedication', 'registrationId', 'approvedAt'
+        ]) &&
+        data.slotNumber is int && data.slotNumber >= 1 && data.slotNumber <= 15 &&
+        data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 80 &&
+        data.dedication is string && data.dedication in ['Para mí', 'Para alguien especial'] &&
+        isValidId(data.registrationId) &&
+        data.approvedAt is timestamp;
+    }
+
+    function isValidTestimonial(data) {
+      return data.keys().hasAll(['authorName', 'editionLabel', 'quote', 'rating', 'createdAt']) &&
+        data.keys().hasOnly(['authorName', 'editionLabel', 'quote', 'rating', 'createdAt']) &&
+        data.authorName is string && data.authorName.size() >= 2 && data.authorName.size() <= 60 &&
+        data.editionLabel is string && data.editionLabel.size() >= 2 && data.editionLabel.size() <= 80 &&
+        data.quote is string && data.quote.size() >= 10 && data.quote.size() <= 320 &&
+        data.rating is int && data.rating >= 1 && data.rating <= 5 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidPastRaffle(data) {
+      return data.keys().hasAll([
+          'editionOrder', 'editionTitle', 'winnerDisplayName', 'winnerSlotNumber',
+          'prizeName', 'boxEdition', 'drawDateLabel', 'highlightNote',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'editionOrder', 'editionTitle', 'winnerDisplayName', 'winnerSlotNumber',
+          'prizeName', 'boxEdition', 'drawDateLabel', 'highlightNote',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.editionOrder is int && data.editionOrder >= 1 && data.editionOrder <= 999 &&
+        data.editionTitle is string && data.editionTitle.size() >= 2 && data.editionTitle.size() <= 80 &&
+        data.winnerDisplayName is string && data.winnerDisplayName.size() >= 2 && data.winnerDisplayName.size() <= 80 &&
+        data.winnerSlotNumber is int && data.winnerSlotNumber >= 1 && data.winnerSlotNumber <= 15 &&
+        data.prizeName is string && data.prizeName.size() >= 3 && data.prizeName.size() <= 140 &&
+        data.boxEdition is string && data.boxEdition in ['mujer', 'hombre', 'duo'] &&
+        data.drawDateLabel is string && data.drawDateLabel.size() >= 2 && data.drawDateLabel.size() <= 60 &&
+        data.highlightNote is string && data.highlightNote.size() <= 220 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAdmin(data) {
+      return data.keys().hasAll(['email', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'createdAt']) &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 120 &&
+        data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$') &&
+        data.createdAt is timestamp;
+    }
+
+    // --- Collection: /admins/{adminId} ---
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && (request.auth.uid == adminId || isBootstrappedAdmin());
+      allow list: if isBootstrappedAdmin() && resource.data.email is string;
+      allow create: if isBootstrappedAdmin() &&
+        isValidId(adminId) &&
+        isValidAdmin(incoming()) &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isBootstrappedAdmin() && isValidId(adminId);
+    }
+
+    // --- Collection: /raffles/{raffleId} ---
+    match /raffles/{raffleId} {
+      // Public non-PII campaign details (title, prize, status, winner name/slot, editable transparency info)
+      allow get: if isValidId(raffleId);
+      allow list: if false;
+
+      allow create: if isAdmin() &&
+        isValidId(raffleId) &&
+        isValidRaffle(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isAdmin() &&
+        isValidId(raffleId) &&
+        isValidRaffle(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'prizeName', 'status', 'paymentInstructions',
+          'winnerSlotNumber', 'winnerDisplayName',
+          'howItWorks', 'drawDate', 'conditions', 'winnerAnnouncement', 'deliveryInfo',
+          'yapeNumber', 'whatsappNumber',
+          'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(raffleId);
+
+      // --- Subcollection: /raffles/{raffleId}/registrations/{registrationId} (PII Isolated) ---
+      match /registrations/{registrationId} {
+        allow get: if isSignedIn() &&
+          isValidId(raffleId) &&
+          isValidId(registrationId) &&
+          (resource.data.userId == request.auth.uid || isAdmin());
+
+        // Cost-optimized list: no get()/exists() in list rule; bootstrapped admin or owner filter
+        allow list: if isSignedIn() &&
+          (isBootstrappedAdmin() || resource.data.userId == request.auth.uid);
+
+        allow create: if isVerifiedUser() &&
+          isValidId(raffleId) &&
+          isValidId(registrationId) &&
+          isValidRegistration(incoming()) &&
+          isValidCurrentPricing(incoming()) &&
+          incoming().userId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          (
+            (incoming().status == 'pending' && !('assignedSlots' in incoming()) && !('emailStatus' in incoming())) ||
+            (incoming().status == 'approved' && isAdmin())
+          ) &&
+          exists(/databases/$(database)/documents/raffles/$(raffleId)) &&
+          (get(/databases/$(database)/documents/raffles/$(raffleId)).data.status == 'open' || isAdmin());
+
+        allow update: if isAdmin() &&
+          isValidId(raffleId) &&
+          isValidId(registrationId) &&
+          isValidRegistration(incoming()) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          (
+            // Action: Admin approval, slot assignment, or rejection decision
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'assignedSlots', 'emailStatus', 'updatedAt'])
+          );
+
+        allow delete: if isAdmin() && isValidId(raffleId) && isValidId(registrationId);
+      }
+
+      // --- Subcollection: /raffles/{raffleId}/slots/{slotId} (Public Golden Bar, Zero PII) ---
+      match /slots/{slotId} {
+        allow get: if isValidId(raffleId) && isValidId(slotId);
+        allow list: if resource.data.slotNumber >= 1 &&
+          resource.data.slotNumber <= 15;
+
+        allow create: if isAdmin() &&
+          isValidId(raffleId) &&
+          isValidId(slotId) &&
+          isValidSlot(incoming()) &&
+          incoming().approvedAt == request.time &&
+          exists(/databases/$(database)/documents/raffles/$(raffleId)) &&
+          existsAfter(/databases/$(database)/documents/raffles/$(raffleId)/registrations/$(incoming().registrationId)) &&
+          getAfter(/databases/$(database)/documents/raffles/$(raffleId)/registrations/$(incoming().registrationId)).data.status == 'approved';
+
+        allow update: if false;
+
+        allow delete: if isAdmin() && isValidId(raffleId) && isValidId(slotId);
+      }
+
+      // --- Subcollection: /raffles/{raffleId}/testimonials/{testimonialId} (Public Zero-PII VIP Reviews) ---
+      match /testimonials/{testimonialId} {
+        allow get: if isValidId(raffleId) && isValidId(testimonialId);
+        allow list: if resource.data.rating >= 1 &&
+          resource.data.rating <= 5;
+
+        allow create: if isAdmin() &&
+          isValidId(raffleId) &&
+          isValidId(testimonialId) &&
+          isValidTestimonial(incoming()) &&
+          incoming().createdAt == request.time &&
+          exists(/databases/$(database)/documents/raffles/$(raffleId));
+
+        allow update: if false;
+
+        allow delete: if isAdmin() && isValidId(raffleId) && isValidId(testimonialId);
+      }
+
+      // --- Subcollection: /raffles/{raffleId}/pastRaffles/{pastRaffleId} (Public Zero-PII Historical Archive) ---
+      match /pastRaffles/{pastRaffleId} {
+        allow get: if isValidId(raffleId) && isValidId(pastRaffleId);
+        allow list: if resource.data.editionOrder >= 1 &&
+          resource.data.editionOrder <= 999;
+
+        allow create: if isAdmin() &&
+          isValidId(raffleId) &&
+          isValidId(pastRaffleId) &&
+          isValidPastRaffle(incoming()) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/raffles/$(raffleId));
+
+        allow update: if isAdmin() &&
+          isValidId(raffleId) &&
+          isValidId(pastRaffleId) &&
+          isValidPastRaffle(incoming()) &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'editionOrder', 'editionTitle', 'winnerDisplayName', 'winnerSlotNumber',
+            'prizeName', 'boxEdition', 'drawDateLabel', 'highlightNote', 'updatedAt'
+          ]);
+
+        allow delete: if isAdmin() && isValidId(raffleId) && isValidId(pastRaffleId);
+      }
+    }
+  }
+}

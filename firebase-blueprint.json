@@ -1,0 +1,411 @@
+{
+  "entities": {
+    "Raffle": {
+      "title": "Raffle",
+      "description": "Public configuration and current state of a 15-slot perfume box raffle.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120,
+          "description": "Display title of the raffle campaign"
+        },
+        "prizeName": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 140,
+          "description": "Name of the perfume gift box prize"
+        },
+        "maxSlots": {
+          "type": "integer",
+          "description": "Maximum number of spaces in the golden bar (15)"
+        },
+        "ticketPriceSoles": {
+          "type": "integer",
+          "description": "Price per ticket in Peruvian Soles (10)"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "full", "drawn"],
+          "description": "Lifecycle status of the raffle"
+        },
+        "paymentInstructions": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 240,
+          "description": "Optional public Yape/Plin instruction note"
+        },
+        "winnerSlotNumber": {
+          "type": "integer",
+          "description": "Winning slot number (0 if not drawn yet, 1-15 once drawn)"
+        },
+        "winnerDisplayName": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80,
+          "description": "Public display name of the winning participant"
+        },
+        "howItWorks": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 400,
+          "description": "Editable explanation of how the raffle operates"
+        },
+        "drawDate": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120,
+          "description": "Editable real draw date/time set by admin (empty until confirmed)"
+        },
+        "conditions": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 400,
+          "description": "Editable participation conditions set by admin"
+        },
+        "winnerAnnouncement": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300,
+          "description": "Editable channel and method for announcing the winner"
+        },
+        "deliveryInfo": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300,
+          "description": "Editable prize delivery details set by admin"
+        },
+        "yapeNumber": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 24,
+          "pattern": "^[0-9 +\\-()]*$",
+          "description": "Dynamic Yape payment phone number editable by admin"
+        },
+        "whatsappNumber": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 24,
+          "pattern": "^[0-9 +\\-()]*$",
+          "description": "Dynamic WhatsApp support & receipt phone number editable by admin"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        }
+      },
+      "required": [
+        "title",
+        "prizeName",
+        "maxSlots",
+        "ticketPriceSoles",
+        "status",
+        "paymentInstructions",
+        "winnerSlotNumber",
+        "winnerDisplayName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RaffleRegistration": {
+      "title": "RaffleRegistration",
+      "description": "Private participant ticket reservation containing PII (email) accessible only to the owner and admins.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the participant who created the registration"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Public name or alias to display on the golden bar once approved"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 120,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+          "description": "Participant email address (PII, isolated from public slots)"
+        },
+        "phoneOrRef": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 60,
+          "description": "Optional Yape/Plin operation code or contact note"
+        },
+        "dedication": {
+          "type": "string",
+          "enum": ["Para mí", "Para alguien especial"],
+          "description": "Whether the participant is playing for themselves or to gift someone special"
+        },
+        "giftMessage": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 240,
+          "description": "Optional personal heartfelt dedication note printed inside the gift box (private to owner and admin)"
+        },
+        "paidTickets": {
+          "type": "integer",
+          "description": "Number of paid tickets (1 to 15; 4 when selecting the 5-ticket 4+1 pack)"
+        },
+        "freeTickets": {
+          "type": "integer",
+          "description": "Bonus free tickets (1 on the 5-ticket pack, 0 on standard discounted tiers)"
+        },
+        "totalSlots": {
+          "type": "integer",
+          "description": "Total golden bar spaces requested (paidTickets + freeTickets, 1 to 15)"
+        },
+        "totalAmountSoles": {
+          "type": "integer",
+          "description": "Total discounted amount in Soles (1=10, 2=20, 3=25, 4+=totalSlots*8)"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected"],
+          "description": "Admin approval status"
+        },
+        "assignedSlots": {
+          "type": "array",
+          "description": "Bounded list (max 15) of golden bar slot numbers assigned upon admin approval"
+        },
+        "emailStatus": {
+          "type": "string",
+          "enum": ["pending", "sent", "failed"],
+          "description": "Delivery status of the Cloud Function approval email notification"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of registration creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest status update"
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "email",
+        "phoneOrRef",
+        "dedication",
+        "paidTickets",
+        "freeTickets",
+        "totalSlots",
+        "totalAmountSoles",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GoldenSlot": {
+      "title": "GoldenSlot",
+      "description": "Publicly visible approved slot (1 to 15) on the golden progress bar. Strictly contains zero PII.",
+      "type": "object",
+      "properties": {
+        "slotNumber": {
+          "type": "integer",
+          "description": "Slot index from 1 to 15"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Public display name shown in the golden bar"
+        },
+        "dedication": {
+          "type": "string",
+          "enum": ["Para mí", "Para alguien especial"],
+          "description": "Gift intent label"
+        },
+        "registrationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Reference to the approved parent registration document"
+        },
+        "approvedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin approved this slot"
+        }
+      },
+      "required": [
+        "slotNumber",
+        "displayName",
+        "dedication",
+        "registrationId",
+        "approvedAt"
+      ]
+    },
+    "VipTestimonial": {
+      "title": "VipTestimonial",
+      "description": "Public zero-PII customer testimonial displayed in the Noir D'Or VIP carousel.",
+      "type": "object",
+      "properties": {
+        "authorName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Public display name of the satisfied customer"
+        },
+        "editionLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Gift box edition or city context (e.g. Caja Miss L'BEL · Lima)"
+        },
+        "quote": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 320,
+          "description": "Customer testimonial message"
+        },
+        "rating": {
+          "type": "integer",
+          "description": "Star rating from 1 to 5"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of publication"
+        }
+      },
+      "required": ["authorName", "editionLabel", "quote", "rating", "createdAt"]
+    },
+    "PastRaffle": {
+      "title": "PastRaffle",
+      "description": "Public zero-PII historical archive record of a completed NIMIA GIFT BOX raffle edition, its winner, and the prize awarded.",
+      "type": "object",
+      "properties": {
+        "editionOrder": {
+          "type": "integer",
+          "description": "Sequential edition number (1 to 999) for chronological ordering"
+        },
+        "editionTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Display title of the past edition (e.g. Edición #01 · Lanzamiento)"
+        },
+        "winnerDisplayName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Public display name of the edition winner (zero PII)"
+        },
+        "winnerSlotNumber": {
+          "type": "integer",
+          "description": "Winning golden bar slot number (1 to 15)"
+        },
+        "prizeName": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 140,
+          "description": "Name of the NIMIA GIFT BOX prize awarded"
+        },
+        "boxEdition": {
+          "type": "string",
+          "enum": ["mujer", "hombre", "duo"],
+          "description": "Visual presentation category of the awarded gift box"
+        },
+        "drawDateLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Human-readable date of the completed draw"
+        },
+        "highlightNote": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 220,
+          "description": "Optional public delivery or celebration highlight note"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of archive creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest update"
+        }
+      },
+      "required": [
+        "editionOrder",
+        "editionTitle",
+        "winnerDisplayName",
+        "winnerSlotNumber",
+        "prizeName",
+        "boxEdition",
+        "drawDateLabel",
+        "highlightNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Trusted admin role registry document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 120,
+          "description": "Verified email of the administrator"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was granted"
+        }
+      },
+      "required": ["email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/raffles/{raffleId}": {
+      "schema": { "$ref": "#/entities/Raffle" },
+      "description": "Public campaign metadata and winner state for each perfume box raffle."
+    },
+    "/raffles/{raffleId}/registrations/{registrationId}": {
+      "schema": { "$ref": "#/entities/RaffleRegistration" },
+      "description": "Private participant ticket registrations containing PII (email), isolated to owner and admins."
+    },
+    "/raffles/{raffleId}/slots/{slotId}": {
+      "schema": { "$ref": "#/entities/GoldenSlot" },
+      "description": "Public non-PII approved slots (1-15) powering the live golden bar."
+    },
+    "/raffles/{raffleId}/testimonials/{testimonialId}": {
+      "schema": { "$ref": "#/entities/VipTestimonial" },
+      "description": "Public non-PII VIP customer testimonials displayed in the Noir D'Or carousel."
+    },
+    "/raffles/{raffleId}/pastRaffles/{pastRaffleId}": {
+      "schema": { "$ref": "#/entities/PastRaffle" },
+      "description": "Public non-PII historical archive of past NIMIA GIFT BOX raffle editions, winners, and awarded prizes."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Trusted administrator lookup table."
+    }
+  }
+}
