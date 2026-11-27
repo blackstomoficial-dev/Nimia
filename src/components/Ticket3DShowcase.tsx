@@ -61,16 +61,16 @@ function MiniTicketVisual({
   totalAmountSoles: number;
 }) {
   return (
-    <div className="ticket-3d-stage flex items-center justify-center gap-2 py-4 min-h-[112px]">
-      {/* Metallic Gold Ticket(s) */}
-      <div className="relative flex items-center">
+    <div className="ticket-3d-stage w-full flex flex-col items-center justify-center gap-2 py-4 min-h-[124px]">
+      {/* Metallic Gold 3D Ticket (with subtle fanned back card for 2+) */}
+      <div className="relative flex items-center justify-center pt-1">
         {count >= 2 && (
           <div
             aria-hidden="true"
-            className="w-20 h-12 rounded-lg ticket-3d-gold opacity-75 -mr-14 -translate-y-2 -rotate-6"
+            className="absolute -top-0.5 -left-1.5 w-[114px] h-[56px] rounded-lg ticket-3d-gold opacity-75 -rotate-6"
           />
         )}
-        <div className="relative w-24 h-14 rounded-lg ticket-3d-gold px-2.5 py-2 flex flex-col justify-between text-[#231807] overflow-hidden">
+        <div className="relative z-10 w-[124px] h-[62px] rounded-lg ticket-3d-gold px-3 py-2 flex flex-col justify-between text-[#231807] overflow-hidden">
           <span
             aria-hidden="true"
             className="absolute -left-1.5 top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-white"
@@ -89,50 +89,42 @@ function MiniTicketVisual({
             <span className="font-mono tabular-nums text-xs font-bold">
               {count}x
             </span>
-            <span className="font-mono tabular-nums text-[10px] font-bold">
+            <span className="font-mono tabular-nums text-[11px] font-bold">
               S/ {totalAmountSoles}
             </span>
           </div>
         </div>
       </div>
 
-      {/* Deep Wine 3D Savings / Free Bonus Ticket */}
-      {savingsSoles > 0 && (
-        <>
-          <span className="font-display text-xl font-bold text-[#741529] px-0.5">
-            {freeTickets > 0 ? '+' : '·'}
+      {/* Compact Deep Wine 3D Savings / Free Bonus Stub Stacked Cleanly Underneath */}
+      {savingsSoles > 0 ? (
+        <div className="relative w-[124px] h-[28px] rounded-md ticket-3d-wine px-2.5 flex items-center justify-between text-[#FAF6F0] overflow-hidden">
+          <span
+            aria-hidden="true"
+            className="absolute -left-1.5 top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-white"
+          />
+          <span
+            aria-hidden="true"
+            className="absolute -right-1.5 top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-white"
+          />
+          <span className="inline-flex items-center gap-1 text-[9px] font-bold tracking-[0.1em] text-[#F4DE9E]">
+            {freeTickets > 0 ? (
+              <Gift className="w-3 h-3 text-[#F4DE9E] shrink-0" strokeWidth={2} />
+            ) : (
+              <Percent className="w-3 h-3 text-[#F4DE9E] shrink-0" strokeWidth={2} />
+            )}
+            <span>{freeTickets > 0 ? '+1 GRATIS' : `AHORRO`}</span>
           </span>
-          <div className="relative flex items-center">
-            <div className="relative w-24 h-14 rounded-lg ticket-3d-wine px-2.5 py-2 flex flex-col justify-between text-[#FAF6F0] overflow-hidden">
-              <span
-                aria-hidden="true"
-                className="absolute -left-1.5 top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-white"
-              />
-              <span
-                aria-hidden="true"
-                className="absolute -right-1.5 top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-white"
-              />
-              <div className="flex items-center justify-between">
-                <span className="text-[9px] font-bold tracking-[0.12em] text-[#F4DE9E]">
-                  {freeTickets > 0 ? 'REGALO' : 'AHORRO'}
-                </span>
-                {freeTickets > 0 ? (
-                  <Gift className="w-3.5 h-3.5 text-[#F4DE9E]" strokeWidth={2} />
-                ) : (
-                  <Percent className="w-3.5 h-3.5 text-[#F4DE9E]" strokeWidth={2} />
-                )}
-              </div>
-              <div className="flex items-baseline justify-between">
-                <span className="font-mono tabular-nums text-xs font-bold text-[#F4DE9E]">
-                  {freeTickets > 0 ? '+1' : `-S/${savingsSoles}`}
-                </span>
-                <span className="text-[10px] font-bold tracking-wider text-[#FAF6F0]">
-                  {freeTickets > 0 ? 'GRATIS' : 'DTO.'}
-                </span>
-              </div>
-            </div>
-          </div>
-        </>
+          <span className="font-mono tabular-nums text-[10px] font-bold text-[#FAF6F0]">
+            {freeTickets > 0 ? `-S/${savingsSoles}` : `-S/${savingsSoles}`}
+          </span>
+        </div>
+      ) : (
+        <div className="h-[28px] flex items-center justify-center">
+          <span className="text-[10px] font-mono tabular-nums font-medium text-[#8A7D74]">
+            {count === 1 ? 'Entrada oficial' : '2 oportunidades'}
+          </span>
+        </div>
       )}
     </div>
   );
@@ -140,7 +132,7 @@ function MiniTicketVisual({
 
 export function Ticket3DShowcase({
   remainingSlots,
-  isRaffleOpen,
+  isRaffleOpen: _isRaffleOpen,
   onSelectPack,
 }: Ticket3DShowcaseProps) {
   return (
@@ -167,22 +159,17 @@ export function Ticket3DShowcase({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
           {TICKET_TIERS.map((tier) => {
             const calc = calculateTicketPack(tier.count);
-            const fits = calc.totalSlots <= remainingSlots && isRaffleOpen;
+            const exceedsRemaining = remainingSlots > 0 && calc.totalSlots > remainingSlots;
 
             return (
               <button
                 key={tier.count}
                 type="button"
-                disabled={!fits}
                 onClick={() => onSelectPack(tier.count)}
-                className={`group relative text-center rounded-2xl p-6 bg-white border transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#741529] flex flex-col justify-between ${
+                className={`group relative overflow-hidden text-center rounded-2xl p-5 bg-white border transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#741529] flex flex-col justify-between cursor-pointer hover:-translate-y-1 hover:border-[#741529]/70 hover:shadow-[0_20px_42px_-20px_rgba(116,21,41,0.34)] active:scale-[0.99] ${
                   tier.featured
-                    ? 'border-[#C49A3E]/80 shadow-[0_16px_36px_-22px_rgba(150,113,34,0.42)]'
+                    ? 'border-[#C49A3E]/85 shadow-[0_16px_36px_-22px_rgba(150,113,34,0.42)]'
                     : 'border-[#E2D6C5] shadow-[0_10px_28px_-22px_rgba(26,20,22,0.18)]'
-                } ${
-                  fits
-                    ? 'hover:-translate-y-1 hover:border-[#741529]/60 cursor-pointer'
-                    : 'opacity-50 cursor-not-allowed'
                 }`}
               >
                 <div className="space-y-1">
@@ -218,6 +205,12 @@ export function Ticket3DShowcase({
                     {calc.totalSlots === 1 ? 'espacio' : 'espacios'} de {MAX_SLOTS} ·{' '}
                     {calc.winProbabilityPercent.toFixed(0)}% prob.
                   </p>
+                  {exceedsRemaining && (
+                    <p className="text-[10px] font-semibold text-[#8C671B]">
+                      Quedan {remainingSlots}{' '}
+                      {remainingSlots === 1 ? 'espacio' : 'espacios'} libres
+                    </p>
+                  )}
                   <span className="inline-flex items-center justify-center gap-1 text-xs font-bold text-[#741529] pt-1 group-hover:translate-x-0.5 transition-transform">
                     <span>Elegir esta opción</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -232,9 +225,8 @@ export function Ticket3DShowcase({
         <div className="pt-2 space-y-3">
           <button
             type="button"
-            disabled={!isRaffleOpen}
             onClick={() => onSelectPack(1)}
-            className="wine-cta min-h-[60px] px-10 sm:px-14 py-4 rounded-xl text-sm sm:text-base font-bold tracking-[0.08em] inline-flex items-center justify-center gap-3 transition-transform active:scale-[0.98] disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed whitespace-nowrap"
+            className="wine-cta min-h-[60px] px-10 sm:px-14 py-4 rounded-xl text-sm sm:text-base font-bold tracking-[0.08em] inline-flex items-center justify-center gap-3 transition-transform hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer whitespace-nowrap"
           >
             <span>QUIERO PARTICIPAR — DESDE S/ {TICKET_PRICE_SOLES}</span>
             <ArrowRight className="w-4 h-4 shrink-0" />

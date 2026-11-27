@@ -85,16 +85,15 @@ export function TicketModal({
     null
   );
 
+  const effectiveMax = maxAllowed > 0 ? maxAllowed : MAX_SLOTS;
+
   useEffect(() => {
     if (isOpen) {
-      const clamped =
-        maxAllowed > 0
-          ? Math.max(1, Math.min(initialPaidTickets, maxAllowed))
-          : 1;
+      const clamped = Math.max(1, Math.min(initialPaidTickets, effectiveMax));
       setTicketCount(clamped);
       setFeedback(null);
     }
-  }, [isOpen, initialPaidTickets, maxAllowed]);
+  }, [isOpen, initialPaidTickets, effectiveMax]);
 
   useEffect(() => {
     if (user) {
@@ -114,8 +113,7 @@ export function TicketModal({
 
   if (!isOpen) return null;
 
-  const safeCount =
-    maxAllowed > 0 ? Math.max(1, Math.min(ticketCount, maxAllowed)) : 1;
+  const safeCount = Math.max(1, Math.min(ticketCount, effectiveMax));
   const pack = calculateTicketPack(safeCount);
   const isRaffleOpen = raffleExists && raffle?.status === 'open' && remainingSlots > 0;
 
@@ -266,7 +264,7 @@ export function TicketModal({
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
               {QUICK_QUANTITIES.map((qty) => {
                 const c = calculateTicketPack(qty);
-                const disabled = c.totalSlots > remainingSlots || !isRaffleOpen;
+                const disabled = remainingSlots > 0 && c.totalSlots > remainingSlots;
                 const active = safeCount === qty && !disabled;
 
                 return (
@@ -327,7 +325,7 @@ export function TicketModal({
             </div>
 
             {/* Smart Upsell Nudge when user selects 2 tickets */}
-            {safeCount === 2 && remainingSlots >= 3 && isRaffleOpen && (
+            {safeCount === 2 && remainingSlots >= 3 && (
               <div className="bg-[#FDF8EE] border border-[#C49A3E]/65 rounded-xl px-4 py-2.5 flex items-center justify-between gap-3">
                 <p className="text-xs text-[#3D2E10] font-medium">
                   Por solo <strong className="text-[#741529]">S/ 5 más</strong> llévate{' '}
@@ -356,7 +354,7 @@ export function TicketModal({
               <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
-                  disabled={!isRaffleOpen || safeCount <= 1}
+                  disabled={safeCount <= 1}
                   onClick={() => setTicketCount((prev) => Math.max(1, prev - 1))}
                   aria-label="Restar ticket"
                   className="w-9 h-9 rounded-lg bg-[#FAF6F0] border border-[#DDD0BF] flex items-center justify-center text-[#1A1416] hover:border-[#741529] disabled:opacity-40 cursor-pointer"
@@ -368,8 +366,12 @@ export function TicketModal({
                 </span>
                 <button
                   type="button"
-                  disabled={!isRaffleOpen || safeCount >= maxAllowed}
-                  onClick={() => setTicketCount((prev) => Math.min(maxAllowed, prev + 1))}
+                  disabled={safeCount >= (maxAllowed > 0 ? maxAllowed : MAX_SLOTS)}
+                  onClick={() =>
+                    setTicketCount((prev) =>
+                      Math.min(maxAllowed > 0 ? maxAllowed : MAX_SLOTS, prev + 1)
+                    )
+                  }
                   aria-label="Sumar ticket"
                   className="w-9 h-9 rounded-lg bg-[#FAF6F0] border border-[#DDD0BF] flex items-center justify-center text-[#1A1416] hover:border-[#741529] disabled:opacity-40 cursor-pointer"
                 >

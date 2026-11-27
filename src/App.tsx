@@ -52,14 +52,16 @@ import {
   type VipTestimonial,
 } from './types';
 
+import nimiaLogoImg from './assets/nimia-logo.png';
+import modeloNimiaImg from './assets/modelo-nimia-regalo.png';
+
 const OFFICIAL_TICKET_TIERS = [1, 2, 3, 4, 5].map((qty) => calculateTicketPack(qty));
 
-const NIMIA_LOGO = '/assets/nimia-logo.png';
 const BOX_HOMBRE_ABIERTA = '/assets/box-hombre-abierta.png';
 const BOX_MUJER_ABIERTA = '/assets/box-mujer-abierta.png';
 const BOX_HOMBRE_CERRADA = '/assets/box-hombre-cerrada.png?v=2';
 const BOX_MUJER_CERRADA = '/assets/box-mujer-cerrada.png?v=2';
-const MODELO_NIMIA_REGALO = '/assets/modelo-nimia-regalo.png';
+const MODELO_NIMIA_REGALO = modeloNimiaImg;
 const REGISTER_POPUP_SESSION_KEY = 'nimia_free_register_popup_seen';
 const EXIT_POPUP_SESSION_KEY = 'nimia_exit_register_popup_seen';
 
@@ -105,6 +107,7 @@ export default function App() {
 
   const [isDrawing, setIsDrawing] = useState<boolean>(false);
   const [highlightedSlotNumber, setHighlightedSlotNumber] = useState<number | null>(null);
+  const [logoLoadFailed, setLogoLoadFailed] = useState<boolean>(false);
   const bootstrappedRef = useRef<boolean>(false);
 
   const isAdmin = Boolean(
@@ -576,17 +579,29 @@ export default function App() {
       {/* Top Bar: Velvet Obsidian Crest Header Carrying Official Gold NIMIA Logo */}
       <header className="sticky top-0 z-40 bg-[#161214]/96 backdrop-blur-md border-b border-[#C49A3E]/25">
         <div className="max-w-[1160px] mx-auto px-5 sm:px-6 h-16 flex items-center justify-between gap-8">
-          {/* Zone 1: Exact Official NIMIA GIFT BOX Logo */}
+          {/* Zone 1: Official NIMIA GIFT BOX Logo + Gleaming Gold Brand Lockup */}
           <a
             href="#inicio"
             aria-label="NIMIA GIFT BOX Inicio"
-            className="flex items-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2BE6D] rounded"
+            className="flex items-center gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2BE6D] rounded"
           >
-            <img
-              src={NIMIA_LOGO}
-              alt="NIMIA GIFT BOX"
-              className="h-11 w-auto object-contain mix-blend-screen"
-            />
+            {!logoLoadFailed && (
+              <img
+                src={nimiaLogoImg}
+                alt=""
+                aria-hidden="true"
+                onError={() => setLogoLoadFailed(true)}
+                className="h-10 sm:h-11 w-auto object-contain mix-blend-screen shrink-0"
+              />
+            )}
+            <span className="flex flex-col leading-none text-left">
+              <span className="font-display text-lg sm:text-xl font-bold tracking-[0.16em] text-[#F0D07A]">
+                NIMIA
+              </span>
+              <span className="text-[9px] font-bold tracking-[0.28em] text-[#E6DDD1]/85 mt-0.5">
+                GIFT BOX
+              </span>
+            </span>
           </a>
 
           {/* Zone 2: 4 Clean Single-Line Navigation Links */}
@@ -941,14 +956,20 @@ export default function App() {
       {/* Velvet Obsidian Footer with Official NIMIA Logo & Account Controls */}
       <footer className="bg-[#161214] text-[#FAF6F0] border-t border-[#C49A3E]/25 py-10">
         <div className="max-w-[1160px] mx-auto px-5 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-6">
-          <div className="flex items-center gap-4">
-            <img
-              src={NIMIA_LOGO}
-              alt="NIMIA GIFT BOX"
-              className="h-10 w-auto object-contain mix-blend-screen shrink-0"
-            />
+          <div className="flex items-center gap-3.5">
+            {!logoLoadFailed && (
+              <img
+                src={nimiaLogoImg}
+                alt=""
+                aria-hidden="true"
+                onError={() => setLogoLoadFailed(true)}
+                className="h-10 w-auto object-contain mix-blend-screen shrink-0"
+              />
+            )}
             <div className="space-y-0.5 text-left">
-              <p className="text-xs font-semibold text-[#FAF6F0]">NIMIA GIFT BOX</p>
+              <p className="font-display text-sm font-bold tracking-[0.14em] text-[#F0D07A]">
+                NIMIA GIFT BOX
+              </p>
               <p className="text-xs text-[#A89C95]">
                 Solo {MAX_SLOTS} espacios exclusivos por edición
               </p>
